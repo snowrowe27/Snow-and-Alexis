@@ -30,6 +30,7 @@ const MEALS=[
 function KeepInTouch(){
  const [name,setName]=React.useState('');
  const [shuttle,setShuttle]=React.useState(''); // '' | 'yes' | 'no' | 'unsure'
+ const [welcome,setWelcome]=React.useState(''); // night-before party: '' | 'yes' | 'no' | 'unsure'
  const [party,setParty]=React.useState([{name:'',meal:''}]); // one entry per guest; [0] is the person filling the form
  const [email,setEmail]=React.useState('');
  const [attending,setAttending]=React.useState(null); // null | true | false
@@ -55,6 +56,7 @@ function KeepInTouch(){
     if(!g.meal) e['pm'+i]='Pick a dinner.';
    });
    if(!shuttle) e.shuttle='Let us know about the shuttle.';
+   if(!welcome) e.welcome='Let us know about the night before.';
   }
   setErrs(e);
   return Object.keys(e).length===0;
@@ -85,6 +87,7 @@ function KeepInTouch(){
     photo_url:photo_url
    };
    if(RSVP_OPEN && attending) row.shuttle=shuttle;
+   if(RSVP_OPEN && attending) row.welcome_party=welcome; // needs the welcome_party column in Supabase
    if(RSVP_OPEN && attending) row.meals=party.map((g,i)=>({name:i===0?name.trim():g.name.trim(),meal:g.meal}));
    const ins=await sb.from('wedding_rsvps').insert(row);
    if(ins.error) throw ins.error;
@@ -177,6 +180,24 @@ function KeepInTouch(){
        {[['yes','Yes, save us seats'],['no','No thanks'],['unsure','Not sure yet']].map(([v,l])=>{
         const on=shuttle===v;
         return <button key={v} type="button" onClick={()=>{setShuttle(v);setErrs(er=>({...er,shuttle:undefined}));}}
+          style={{padding:'12px 10px',cursor:'pointer',fontFamily:'var(--font-ui)',fontSize:13,letterSpacing:'.06em',textTransform:'uppercase',
+            borderRadius:'var(--radius-md)',border:'1.5px solid '+(on?'var(--villa-green)':'var(--ink-200)'),
+            background:on?'var(--villa-green)':'var(--surface-card)',color:on?'var(--villa-cream)':'var(--ink-800)',transition:'all .15s'}}>{l}</button>;})}
+      </div>
+     </Field>}
+
+    {RSVP_OPEN && attending===true &&
+     <Field label="Joining us the night before?" htmlFor="kwp" error={errs.welcome}>
+      <div style={{background:'var(--cream-100)',border:'1px solid var(--ink-200)',borderRadius:'var(--radius-md)',padding:'var(--space-4) var(--space-5)',marginBottom:'var(--space-3)'}}>
+       <div style={{fontFamily:'var(--font-ui)',fontSize:12,fontWeight:600,letterSpacing:'.14em',textTransform:'uppercase',color:'var(--bougain-600)'}}>Thursday evening · April 22</div>
+       <div style={{fontFamily:'var(--font-display)',fontSize:'1.25rem',color:'var(--villa-green)',marginTop:6}}>PRIVÉ MIAMI</div>
+       <div style={{fontSize:16,color:'var(--ink-600)',lineHeight:1.45}}>at Pamplemousse On The Bay<br/>910 West Ave, Miami Beach</div>
+       <a href="https://www.google.com/maps/search/?api=1&query=Pamplemousse+On+The+Bay+910+West+Ave+Miami+Beach" target="_blank" rel="noopener" style={{display:'inline-block',marginTop:8,fontFamily:'var(--font-ui)',fontSize:12,fontWeight:600,letterSpacing:'.1em',textTransform:'uppercase',color:'var(--villa-green)'}}>Open in Maps ↗</a>
+      </div>
+      <div className="ds-grid2" style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'var(--space-3)'}}>
+       {[['yes','Count me in!'],['no','Can\'t make it'],['unsure','Not sure yet']].map(([v,l])=>{
+        const on=welcome===v;
+        return <button key={v} type="button" onClick={()=>{setWelcome(v);setErrs(er=>({...er,welcome:undefined}));}}
           style={{padding:'12px 10px',cursor:'pointer',fontFamily:'var(--font-ui)',fontSize:13,letterSpacing:'.06em',textTransform:'uppercase',
             borderRadius:'var(--radius-md)',border:'1.5px solid '+(on?'var(--villa-green)':'var(--ink-200)'),
             background:on?'var(--villa-green)':'var(--surface-card)',color:on?'var(--villa-cream)':'var(--ink-800)',transition:'all .15s'}}>{l}</button>;})}
